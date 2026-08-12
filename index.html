@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BE YOU - Mens Professional Salon</title>
+  <title>SALAON - Mens Professional Salon</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -371,12 +371,6 @@
       overflow: hidden;
     }
 
-    .review-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
     .review-name {
       font-size: 12px;
       font-weight: 700;
@@ -500,50 +494,194 @@
 
     .btn-submit:hover { background: var(--gold-muted); color: var(--btn-dark); }
 
-    /* ===== FOOTER ===== */
-    .footer {
-      padding: 60px 40px 40px;
-      border-top: 1px solid var(--border-color);
+    /* ===== BOOKING MODAL ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
 
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 1.5fr 1.5fr 1fr;
-      gap: 40px;
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 48px 40px;
+      position: relative;
+      animation: modalIn 0.3s ease;
+      scroll-behavior: smooth;
     }
 
-    .footer h4 {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 24px;
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 28px;
+      cursor: pointer;
+      line-height: 1;
+      transition: color 0.3s;
+    }
+
+    .modal-close:hover { color: var(--gold); }
+
+    .modal h2 {
+      font-size: 32px;
       font-weight: 700;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .modal .modal-subtitle {
+      text-align: center;
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+    }
+
+    .modal .form-group { margin-bottom: 20px; }
+
+    .modal .form-group label {
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .slot-btn {
+      padding: 10px 4px;
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s;
+      text-align: center;
+    }
+
+    .slot-btn:hover { border-color: var(--gold-muted); color: var(--gold); }
+
+    .slot-btn.selected {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--btn-dark);
+      font-weight: 700;
+    }
+
+    .btn-confirm-booking {
+      width: 100%;
+      padding: 18px;
+      background: var(--gold);
+      border: 1px solid var(--gold);
+      color: var(--btn-dark);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      cursor: pointer;
+      margin-top: 8px;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .btn-confirm-booking:hover { background: transparent; color: var(--gold); }
+
+    /* Success state */
+    .booking-success {
+      display: none;
+      text-align: center;
+      padding: 40px 0;
+    }
+
+    .booking-success.active { display: block; }
+
+    .booking-success .checkmark {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(241, 213, 176, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 36px;
+    }
+
+    .booking-success h3 {
+      font-size: 28px;
       color: var(--gold);
       margin-bottom: 12px;
     }
 
-    .footer-heading {
-      font-size: 12px !important;
+    .booking-success p {
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .booking-success .summary {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin: 24px 0;
+      text-align: left;
+    }
+
+    .booking-success .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .booking-success .summary-row:last-child { border-bottom: none; }
+
+    .booking-success .summary-label {
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 2px;
-      color: var(--gold);
-      margin-bottom: 16px;
+      letter-spacing: 1px;
+      color: var(--text-muted);
       text-transform: uppercase;
     }
 
-    .footer p, .footer a {
-      font-size: 16px;
-      line-height: 2;
-      color: var(--text-muted);
+    .booking-success .summary-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gold);
     }
-
-    .footer a:hover { color: var(--gold); }
-
-    .footer-links { list-style: none; }
-    .footer-links li { margin-bottom: 4px; }
 
     /* ===== RESPONSIVE ===== */
     @media (max-width: 1024px) {
       .services-grid { grid-template-columns: repeat(2, 1fr); }
       .stats-section { flex-direction: column; }
+      .slot-grid { grid-template-columns: repeat(3, 1fr); }
     }
 
     @media (max-width: 768px) {
@@ -556,6 +694,8 @@
       .nav-links { display: none; }
       .navbar { padding: 16px 24px; }
       .hero-home { padding: 60px 24px; }
+      .modal { padding: 32px 24px; }
+      .slot-grid { grid-template-columns: repeat(3, 1fr); }
     }
   </style>
 </head>
@@ -572,19 +712,103 @@
       <li><a onclick="showPage('reviews', this)">REVIEWS</a></li>
       <li><a onclick="showPage('contact', this)">CONTACT</a></li>
     </ul>
-    <button class="btn-book">BOOK NOW</button>
+    <button class="btn-book" onclick="openBooking()">BOOK NOW</button>
   </nav>
+
+  <!-- ===== BOOKING MODAL ===== -->
+  <div class="modal-overlay" id="bookingModal">
+    <div class="modal" id="modalContainer">
+      <button class="modal-close" onclick="closeBooking()">&times;</button>
+
+      <!-- Booking Form -->
+      <div id="bookingForm">
+        <h2>Book Your Appointment</h2>
+        <p class="modal-subtitle">Reserve your chair at Salaon</p>
+
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="bookName" placeholder="Enter your full name">
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="bookPhone" placeholder="+91 XXXXX XXXXX">
+        </div>
+
+        <div class="form-group">
+          <label>Select Service</label>
+          <select id="bookService">
+            <option disabled selected value="">Choose a service...</option>
+            <option value="Haircut – $45+">Haircut – $45+</option>
+            <option value="Hair Spa – $65+">Hair Spa – $65+</option>
+            <option value="Beard Trim – $30+">Beard Trim – $30+</option>
+            <option value="Shaving – $40+">Shaving – $40+</option>
+            <option value="Hair Colouring – $75+">Hair Colouring – $75+</option>
+            <option value="Facial – $55+">Facial – $55+</option>
+            <option value="Pedicure – $45+">Pedicure – $45+</option>
+            <option value="Manicure – $35+">Manicure – $35+</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="timeSlotGroup">
+          <label>Select Time Slot</label>
+          <div class="slot-grid" id="slotGrid">
+            <button class="slot-btn" onclick="selectSlot(this)">9:00 AM</button>
+            <button class="slot-btn" onclick="selectSlot(this)">10:00 AM</button>
+            <button class="slot-btn" onclick="selectSlot(this)">11:00 AM</button>
+            <button class="slot-btn" onclick="selectSlot(this)">12:00 PM</button>
+            <button class="slot-btn" onclick="selectSlot(this)">1:00 PM</button>
+            <button class="slot-btn" onclick="selectSlot(this)">2:00 PM</button>
+            <button class="slot-btn" onclick="selectSlot(this)">3:00 PM</button>
+            <button class="slot-btn" onclick="selectSlot(this)">4:00 PM</button>
+            <button class="slot-btn" onclick="selectSlot(this)">5:00 PM</button>
+            <button class="slot-btn" onclick="selectSlot(this)">6:00 PM</button>
+            <button class="slot-btn" onclick="selectSlot(this)">7:00 PM</button>
+            <button class="slot-btn" onclick="selectSlot(this)">8:00 PM</button>
+          </div>
+        </div>
+
+        <button class="btn-confirm-booking" onclick="confirmBooking()">CONFIRM BOOKING</button>
+      </div>
+
+      <!-- Success Confirmation -->
+      <div id="bookingSuccess" class="booking-success">
+        <div class="checkmark">✓</div>
+        <h3>Booking Confirmed!</h3>
+        <p>Thank you for choosing Salaon. We look forward to seeing you.</p>
+        <div class="summary">
+          <div class="summary-row">
+            <span class="summary-label">Name</span>
+            <span class="summary-value" id="confirmName">—</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Phone</span>
+            <span class="summary-value" id="confirmPhone">—</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Service</span>
+            <span class="summary-value" id="confirmService">—</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Time Slot</span>
+            <span class="summary-value" id="confirmSlot">—</span>
+          </div>
+        </div>
+        <button class="btn-confirm-booking" onclick="closeBooking()">DONE</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ===== HOME PAGE ===== -->
   <div id="home" class="page active">
     <section class="hero hero-home">
       <div class="hero-badge">MENS PROFESSIONAL SALON</div>
-      <h1>Be You for Mens<br>Professional<br>Salon</h1>
+      <h1>Salaon<br>Mens Professional<br>Salon</h1>
       <div class="tagline">Your Style. Your Confidence.<br>Your Best You.</div>
       <p>From precision haircuts to complete grooming care, we help every man look sharp and feel confident.</p>
       <div class="hero-buttons">
-        <button class="btn-primary">BOOK AN<br>APPOINTMENT</button>
-        <button class="btn-outline">EXPLORE OUR<br>SERVICES</button>
+        <button class="btn-primary" onclick="openBooking()">BOOK AN<br>APPOINTMENT</button>
+        <button class="btn-outline" onclick="showPage('services', document.querySelectorAll('.nav-links a')[1])">EXPLORE OUR<br>SERVICES</button>
       </div>
     </section>
 
@@ -625,7 +849,7 @@
             <span class="price">$45+</span>
           </div>
           <p>Precision cut tailored to your face shape and personal style, finishing with a hot towel and premium styling.</p>
-          <button class="btn-service">BOOK THIS SERVICE</button>
+          <button class="btn-service" onclick="openBookingWithService('Haircut – $45+')">BOOK THIS SERVICE</button>
         </div>
         <div class="service-card">
           <div class="service-card-header">
@@ -633,7 +857,7 @@
             <span class="price">$65+</span>
           </div>
           <p>Deep conditioning treatment to restore moisture and vitality, combined with a relaxing scalp massage.</p>
-          <button class="btn-service">BOOK THIS SERVICE</button>
+          <button class="btn-service" onclick="openBookingWithService('Hair Spa – $65+')">BOOK THIS SERVICE</button>
         </div>
         <div class="service-card">
           <div class="service-card-header">
@@ -641,7 +865,7 @@
             <span class="price">$30+</span>
           </div>
           <p>Expert shaping and trimming of beard and moustache, ensuring sharp lines and healthy facial hair.</p>
-          <button class="btn-service">BOOK THIS SERVICE</button>
+          <button class="btn-service" onclick="openBookingWithService('Beard Trim – $30+')">BOOK THIS SERVICE</button>
         </div>
         <div class="service-card">
           <div class="service-card-header">
@@ -649,7 +873,7 @@
             <span class="price">$40+</span>
           </div>
           <p>Traditional straight razor shave with hot lather, multiple hot towels, and premium aftershave balms.</p>
-          <button class="btn-service">BOOK THIS SERVICE</button>
+          <button class="btn-service" onclick="openBookingWithService('Shaving – $40+')">BOOK THIS SERVICE</button>
         </div>
       </div>
       <div class="services-grid">
@@ -659,7 +883,7 @@
             <span class="price">$75+</span>
           </div>
           <p>Subtle grey blending or full color transformation using top-tier, masculine-formulated dyes.</p>
-          <button class="btn-service">BOOK THIS SERVICE</button>
+          <button class="btn-service" onclick="openBookingWithService('Hair Colouring – $75+')">BOOK THIS SERVICE</button>
         </div>
         <div class="service-card">
           <div class="service-card-header">
@@ -667,7 +891,7 @@
             <span class="price">$55+</span>
           </div>
           <p>Deep cleansing and exfoliating treatment designed specifically for men's skin to combat environmental stress.</p>
-          <button class="btn-service">BOOK THIS SERVICE</button>
+          <button class="btn-service" onclick="openBookingWithService('Facial – $55+')">BOOK THIS SERVICE</button>
         </div>
         <div class="service-card">
           <div class="service-card-header">
@@ -675,7 +899,7 @@
             <span class="price">$45+</span>
           </div>
           <p>Essential foot care including nail shaping, cuticle work, and a rejuvenating scrub and massage.</p>
-          <button class="btn-service">BOOK THIS SERVICE</button>
+          <button class="btn-service" onclick="openBookingWithService('Pedicure – $45+')">BOOK THIS SERVICE</button>
         </div>
         <div class="service-card">
           <div class="service-card-header">
@@ -683,15 +907,15 @@
             <span class="price">$35+</span>
           </div>
           <p>Clean, neat hand detailing for the modern professional, focusing on nail health and presentation.</p>
-          <button class="btn-service">BOOK THIS SERVICE</button>
+          <button class="btn-service" onclick="openBookingWithService('Manicure – $35+')">BOOK THIS SERVICE</button>
         </div>
       </div>
     </section>
 
     <section class="cta-section">
       <h2>Experience the Gold Standard of Grooming</h2>
-      <p>Beyond just a haircut, we offer a sanctuary of style and precision. Join the ranks of refined gentlemen who trust Be You for their signature look.</p>
-      <button class="btn-primary">RESERVE YOUR CHAIR</button>
+      <p>Beyond just a haircut, we offer a sanctuary of style and precision. Join the ranks of refined gentlemen who trust Salaon for their signature look.</p>
+      <button class="btn-primary" onclick="openBooking()">RESERVE YOUR CHAIR</button>
     </section>
   </div>
 
@@ -699,9 +923,9 @@
   <div id="reviews" class="page">
     <section class="hero">
       <h1>Real Clients. Real Confidence.</h1>
-      <p>See why our clients choose Be You for Mens Professional Salon for their regular grooming.</p>
+      <p>See why our clients choose Salaon Mens Professional Salon for their regular grooming.</p>
       <div style="margin-top: 24px;">
-        <button class="btn-primary">BOOK YOUR EXPERIENCE</button>
+        <button class="btn-primary" onclick="openBooking()">BOOK YOUR EXPERIENCE</button>
       </div>
     </section>
 
@@ -811,13 +1035,13 @@
     </section>
   </div>
 
-  <!-- ===== FOOTER (shared) ===== -->
+  <!-- ===== FOOTER ===== -->
   <footer class="footer">
     <div class="footer-grid container">
       <div>
-        <h4>BE YOU</h4>
+        <h4>SALAON</h4>
         <p>Mens Professional Salon providing premium grooming experiences.</p>
-        <p style="margin-top: 16px; font-size: 14px; opacity: 0.7;">© 2024 BE YOU Mens Professional Salon.<br>All rights reserved.</p>
+        <p style="margin-top: 16px; font-size: 14px; opacity: 0.7;">© 2024 Salaon Mens Professional Salon.<br>All rights reserved.</p>
       </div>
       <div>
         <div class="footer-heading">CONTACT US</div>
@@ -837,17 +1061,104 @@
   </footer>
 
   <script>
+    let selectedSlot = null;
+
+    // Page navigation
     function showPage(pageId, link) {
-      // Hide all pages
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      // Show selected page
       document.getElementById(pageId).classList.add('active');
-      // Update nav active state
       document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
       if (link) link.classList.add('active');
-      // Scroll to top
       window.scrollTo(0, 0);
     }
+
+    // Booking modal
+    function openBooking() {
+      resetBookingForm();
+      document.getElementById('bookingModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Opens modal and automatically selects chosen service
+    function openBookingWithService(serviceName) {
+      openBooking();
+      const select = document.getElementById('bookService');
+      for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].value === serviceName) {
+          select.selectedIndex = i;
+          break;
+        }
+      }
+      
+      // Auto-scroll modal to focus customer on remaining fields
+      setTimeout(() => {
+        document.getElementById('modalContainer').scrollTop = 120;
+      }, 100);
+    }
+
+    function closeBooking() {
+      document.getElementById('bookingModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function resetBookingForm() {
+      document.getElementById('bookingForm').style.display = 'block';
+      document.getElementById('bookingSuccess').classList.remove('active');
+      document.getElementById('bookName').value = '';
+      document.getElementById('bookPhone').value = '';
+      document.getElementById('bookService').selectedIndex = 0;
+      selectedSlot = null;
+      document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+      document.getElementById('modalContainer').scrollTop = 0;
+    }
+
+    function selectSlot(btn) {
+      document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedSlot = btn.textContent;
+    }
+
+    function confirmBooking() {
+      const name = document.getElementById('bookName').value.trim();
+      const phone = document.getElementById('bookPhone').value.trim();
+      const service = document.getElementById('bookService').value;
+
+      // Validation
+      if (!name) { alert('Please enter your name.'); return; }
+      if (!phone) { alert('Please enter your phone number.'); return; }
+      if (!service) { alert('Please select a service.'); return; }
+      if (!selectedSlot) { alert('Please select a time slot.'); return; }
+
+      // Show confirmation in UI
+      document.getElementById('confirmName').textContent = name;
+      document.getElementById('confirmPhone').textContent = phone;
+      document.getElementById('confirmService').textContent = service;
+      document.getElementById('confirmSlot').textContent = selectedSlot;
+
+      document.getElementById('bookingForm').style.display = 'none';
+      document.getElementById('bookingSuccess').classList.add('active');
+
+      // WhatsApp Redirect
+      const phoneNumber = "919500803808";
+      const message = `*NEW BOOKING REQUEST - SALAON*\n\n` +
+                      `*Name:* ${name}\n` +
+                      `*Phone:* ${phone}\n` +
+                      `*Service:* ${service}\n` +
+                      `*Time Slot:* ${selectedSlot}`;
+
+      const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+      window.open(whatsappUrl, '_blank');
+    }
+
+    // Close modal on overlay click
+    document.getElementById('bookingModal').addEventListener('click', function(e) {
+      if (e.target === this) closeBooking();
+    });
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeBooking();
+    });
   </script>
 
 </body>
