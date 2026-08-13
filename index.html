@@ -1,31 +1,886 @@
-// Data structure to track bookings per time slot
-const slotBookings = {
-  "09:00 AM": 5, // Example: 5 people already booked
-  "10:00 AM": 3, // Example: 3 people booked
-  "11:00 AM": 0
-};
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BE YOU - Mens Professional Salon</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-const MAX_SLOT_CAPACITY = 5;
+    :root {
+      --bg-dark: #1a1a1a;
+      --bg-card: #242424;
+      --gold: #F1D5B0;
+      --gold-accent: #E9C176;
+      --gold-muted: #D4B996;
+      --text-muted: #D0C5B8;
+      --text-light: #E3E2E2;
+      --btn-dark: #3E2D14;
+      --border-color: #3a3a3a;
+      --input-bg: #2a2a2a;
+      --placeholder: #6B7280;
+    }
 
-/**
- * Function to handle booking a slot
- * @param {string} slotTime - e.g. "09:00 AM"
- * @param {string} userName - Name of member booking
- */
-function bookTimeSlot(slotTime, userName) {
-  // Initialize slot count if not existing
-  if (!slotBookings[slotTime]) {
-    slotBookings[slotTime] = 0;
-  }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
 
-  // Check current bookings count
-  if (slotBookings[slotTime] >= MAX_SLOT_CAPACITY) {
-    alert(`Sorry, ${slotTime} is fully booked (Maximum ${MAX_SLOT_CAPACITY} members allowed). Please select another time slot or join the waitlist.`);
-    return false;
-  }
+    h1, h2, h3 { font-family: 'Playfair Display', serif; }
 
-  // Increment booking count for the 1st through 5th member
-  slotBookings[slotTime] += 1;
-  alert(`Booking confirmed for ${userName} at ${slotTime}! (Slot booking count: ${slotBookings[slotTime]}/${MAX_SLOT_CAPACITY})`);
-  return true;
-}
+    a { text-decoration: none; color: inherit; transition: color 0.3s; }
+    a:hover { color: var(--gold); }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 40px; }
+
+    /* ===== PAGE ROUTING ===== */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 40px;
+      background: rgba(26, 26, 26, 0.95);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .navbar .logo {
+      width: 40px;
+      height: 40px;
+      background: var(--bg-card);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .navbar .logo svg { width: 24px; height: 24px; fill: var(--gold); }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-links a.active {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .nav-links a.active::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .btn-book {
+      padding: 10px 24px;
+      border: 1px solid var(--gold);
+      background: var(--gold);
+      color: var(--btn-dark);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-book:hover { background: transparent; color: var(--gold); }
+
+    /* ===== HERO SECTIONS ===== */
+    .hero {
+      position: relative;
+      padding: 100px 40px;
+      text-align: center;
+      background: linear-gradient(rgba(26, 26, 26, 0.5), rgba(26, 26, 26, 0.85)),
+                  url('https://images.unsplash.com/photo-1585747860019-8bc2e8dbf8a7?w=1400') center/cover;
+      min-height: 500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-home {
+      text-align: left;
+      align-items: flex-start;
+      padding: 80px 80px 100px;
+      background: linear-gradient(to right, rgba(26, 26, 26, 0.9) 50%, rgba(26, 26, 26, 0.3)),
+                  url('https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=1400') center/cover;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border: 1px solid var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: 72px;
+      font-weight: 700;
+      color: var(--text-light);
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .hero .tagline {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 40px;
+      color: var(--gold);
+      margin-bottom: 24px;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--text-muted);
+      max-width: 480px;
+      margin-bottom: 32px;
+    }
+
+    .hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
+
+    .btn-primary {
+      padding: 16px 32px;
+      background: var(--gold);
+      color: var(--btn-dark);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      border: 1px solid var(--gold);
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+
+    .btn-primary:hover { background: transparent; color: var(--gold); }
+
+    .btn-outline {
+      padding: 16px 32px;
+      background: transparent;
+      color: var(--gold);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      border: 1px solid var(--gold);
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+
+    .btn-outline:hover { background: var(--gold); color: var(--btn-dark); }
+
+    /* ===== STATS SECTION ===== */
+    .stats-section {
+      padding: 80px 40px;
+      display: flex;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .stats-text { flex: 1; }
+
+    .stats-text h2 {
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1.2;
+      margin-bottom: 24px;
+    }
+
+    .stats-text p { font-size: 16px; line-height: 1.7; }
+
+    .stats-grid {
+      display: flex;
+      gap: 24px;
+      flex: 1;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 32px 24px;
+      text-align: center;
+      flex: 1;
+    }
+
+    .stat-card .number {
+      font-family: 'Playfair Display', serif;
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .stat-card .label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+    }
+
+    /* ===== SERVICES GRID ===== */
+    .services-section { padding: 60px 40px 80px; }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .service-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 28px;
+    }
+
+    .service-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .service-card h3 {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--gold);
+    }
+
+    .service-card .price {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-accent);
+      background: rgba(233, 193, 118, 0.15);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .service-card p {
+      font-size: 16px;
+      margin-bottom: 20px;
+      line-height: 1.6;
+      min-height: 100px;
+    }
+
+    .btn-service {
+      display: inline-block;
+      padding: 10px 20px;
+      border: 1px solid var(--gold-muted);
+      color: var(--gold-muted);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .btn-service:hover { background: var(--gold-muted); color: var(--btn-dark); }
+
+    /* ===== CTA SECTION ===== */
+    .cta-section {
+      margin: 40px;
+      padding: 60px;
+      text-align: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+    }
+
+    .cta-section h2 {
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+
+    .cta-section p {
+      font-size: 18px;
+      max-width: 640px;
+      margin: 0 auto 32px;
+      line-height: 1.7;
+    }
+
+    /* ===== REVIEWS ===== */
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      padding: 60px 40px;
+    }
+
+    .review-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 28px;
+    }
+
+    .review-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .review-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--border-color);
+      overflow: hidden;
+    }
+
+    .review-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .review-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .review-service {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .review-stars {
+      color: var(--gold-accent);
+      font-size: 16px;
+      margin-bottom: 16px;
+      letter-spacing: 4px;
+    }
+
+    .review-card blockquote {
+      font-size: 16px;
+      color: var(--text-light);
+      line-height: 1.6;
+      font-style: normal;
+    }
+
+    /* ===== FEEDBACK FORM ===== */
+    .feedback-section {
+      padding: 60px 40px 80px;
+      max-width: 720px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .feedback-section h2 {
+      font-size: 32px;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .feedback-section > p {
+      font-size: 16px;
+      margin-bottom: 32px;
+    }
+
+    .form-group {
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-light);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: var(--placeholder);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold-muted);
+    }
+
+    .form-group select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23D0C5B8' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      cursor: pointer;
+    }
+
+    .form-group textarea { resize: vertical; min-height: 100px; }
+
+    .rating-stars {
+      display: flex;
+      gap: 4px;
+    }
+
+    .rating-stars span {
+      font-size: 24px;
+      color: var(--gold-accent);
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 16px;
+      background: transparent;
+      border: 1px solid var(--gold-muted);
+      color: var(--gold-muted);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: all 0.3s;
+    }
+
+    .btn-submit:hover { background: var(--gold-muted); color: var(--btn-dark); }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      padding: 60px 40px 40px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1.5fr 1fr;
+      gap: 40px;
+    }
+
+    .footer h4 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .footer-heading {
+      font-size: 12px !important;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    .footer p, .footer a {
+      font-size: 16px;
+      line-height: 2;
+      color: var(--text-muted);
+    }
+
+    .footer a:hover { color: var(--gold); }
+
+    .footer-links { list-style: none; }
+    .footer-links li { margin-bottom: 4px; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats-section { flex-direction: column; }
+    }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 48px; }
+      .hero .tagline { font-size: 28px; }
+      .services-grid { grid-template-columns: 1fr; }
+      .reviews-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .stats-grid { flex-direction: column; }
+      .nav-links { display: none; }
+      .navbar { padding: 16px 24px; }
+      .hero-home { padding: 60px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+    </div>
+    <ul class="nav-links">
+      <li><a class="active" onclick="showPage('home', this)">HOME</a></li>
+      <li><a onclick="showPage('services', this)">SERVICES</a></li>
+      <li><a onclick="showPage('reviews', this)">REVIEWS</a></li>
+      <li><a onclick="showPage('contact', this)">CONTACT</a></li>
+    </ul>
+    <button class="btn-book" onclick="bookAppointment('General Appointment')">BOOK NOW</button>
+  </nav>
+
+  <!-- ===== HOME PAGE ===== -->
+  <div id="home" class="page active">
+    <section class="hero hero-home">
+      <div class="hero-badge">MENS PROFESSIONAL SALON</div>
+      <h1>Be You for Mens<br>Professional<br>Salon</h1>
+      <div class="tagline">Your Style. Your Confidence.<br>Your Best You.</div>
+      <p>From precision haircuts to complete grooming care, we help every man look sharp and feel confident.</p>
+      <div class="hero-buttons">
+        <button class="btn-primary" onclick="bookAppointment('General Appointment')">BOOK AN<br>APPOINTMENT</button>
+        <button class="btn-outline" onclick="showPage('services', document.querySelectorAll('.nav-links a')[1])">EXPLORE OUR<br>SERVICES</button>
+      </div>
+    </section>
+
+    <section class="stats-section container">
+      <div class="stats-text">
+        <h2>Crafting<br>Confidence, One<br>Look at a Time</h2>
+        <p>Our master barbers combine decades of skill with meticulous hygiene and personalized care. We don't just cut hair; we sculpt your personal brand in an environment of quiet luxury.</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="number">1000+</span>
+          <span class="label">HAPPY CUSTOMERS</span>
+        </div>
+        <div class="stat-card">
+          <span class="number">7+</span>
+          <span class="label">PREMIUM SERVICES</span>
+        </div>
+        <div class="stat-card">
+          <span class="number">100%</span>
+          <span class="label">SATISFACTION</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== SERVICES PAGE ===== -->
+  <div id="services" class="page">
+    <section class="hero">
+      <h1>Our Grooming<br>Services</h1>
+      <p>Tailored care, expert precision, and a look that feels completely you.</p>
+    </section>
+
+    <section class="services-section container">
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-card-header">
+            <h3>Haircut</h3>
+            <span class="price">$45+</span>
+          </div>
+          <p>Precision cut tailored to your face shape and personal style, finishing with a hot towel and premium styling.</p>
+          <button class="btn-service" onclick="bookAppointment('Haircut')">BOOK THIS SERVICE</button>
+        </div>
+        <div class="service-card">
+          <div class="service-card-header">
+            <h3>Hair Spa</h3>
+            <span class="price">$65+</span>
+          </div>
+          <p>Deep conditioning treatment to restore moisture and vitality, combined with a relaxing scalp massage.</p>
+          <button class="btn-service" onclick="bookAppointment('Hair Spa')">BOOK THIS SERVICE</button>
+        </div>
+        <div class="service-card">
+          <div class="service-card-header">
+            <h3>Beard Trim</h3>
+            <span class="price">$30+</span>
+          </div>
+          <p>Expert shaping and trimming of beard and moustache, ensuring sharp lines and healthy facial hair.</p>
+          <button class="btn-service" onclick="bookAppointment('Beard Trim')">BOOK THIS SERVICE</button>
+        </div>
+        <div class="service-card">
+          <div class="service-card-header">
+            <h3>Shaving</h3>
+            <span class="price">$40+</span>
+          </div>
+          <p>Traditional straight razor shave with hot lather, multiple hot towels, and premium aftershave balms.</p>
+          <button class="btn-service" onclick="bookAppointment('Shaving')">BOOK THIS SERVICE</button>
+        </div>
+      </div>
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-card-header">
+            <h3>Hair Colouring</h3>
+            <span class="price">$75+</span>
+          </div>
+          <p>Subtle grey blending or full color transformation using top-tier, masculine-formulated dyes.</p>
+          <button class="btn-service" onclick="bookAppointment('Hair Colouring')">BOOK THIS SERVICE</button>
+        </div>
+        <div class="service-card">
+          <div class="service-card-header">
+            <h3>Facial</h3>
+            <span class="price">$55+</span>
+          </div>
+          <p>Deep cleansing and exfoliating treatment designed specifically for men's skin to combat environmental stress.</p>
+          <button class="btn-service" onclick="bookAppointment('Facial')">BOOK THIS SERVICE</button>
+        </div>
+        <div class="service-card">
+          <div class="service-card-header">
+            <h3>Pedicure</h3>
+            <span class="price">$45+</span>
+          </div>
+          <p>Essential foot care including nail shaping, cuticle work, and a rejuvenating scrub and massage.</p>
+          <button class="btn-service" onclick="bookAppointment('Pedicure')">BOOK THIS SERVICE</button>
+        </div>
+        <div class="service-card">
+          <div class="service-card-header">
+            <h3>Manicure</h3>
+            <span class="price">$35+</span>
+          </div>
+          <p>Clean, neat hand detailing for the modern professional, focusing on nail health and presentation.</p>
+          <button class="btn-service" onclick="bookAppointment('Manicure')">BOOK THIS SERVICE</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <h2>Experience the Gold Standard of Grooming</h2>
+      <p>Beyond just a haircut, we offer a sanctuary of style and precision. Join the ranks of refined gentlemen who trust Be You for their signature look.</p>
+      <button class="btn-primary" onclick="bookAppointment('General Appointment')">RESERVE YOUR CHAIR</button>
+    </section>
+  </div>
+
+  <!-- ===== REVIEWS PAGE ===== -->
+  <div id="reviews" class="page">
+    <section class="hero">
+      <h1>Real Clients. Real Confidence.</h1>
+      <p>See why our clients choose Be You for Mens Professional Salon for their regular grooming.</p>
+      <div style="margin-top: 24px;">
+        <button class="btn-primary" onclick="bookAppointment('General Appointment')">BOOK YOUR EXPERIENCE</button>
+      </div>
+    </section>
+
+    <div class="reviews-grid container">
+      <div class="review-card">
+        <div class="review-header">
+          <div class="review-avatar"></div>
+          <div>
+            <div class="review-name">Arjun K.</div>
+            <div class="review-service">Haircut & Beard Trim</div>
+          </div>
+        </div>
+        <div class="review-stars">★★★★★</div>
+        <blockquote>"Incredible attention to detail. The atmosphere is top-notch, and the precision of the cut is something I haven't found elsewhere. True professionals."</blockquote>
+      </div>
+      <div class="review-card">
+        <div class="review-header">
+          <div class="review-avatar"></div>
+          <div>
+            <div class="review-name">Rahul S.</div>
+            <div class="review-service">Hair Spa</div>
+          </div>
+        </div>
+        <div class="review-stars">★★★★★</div>
+        <blockquote>"The hair spa was incredibly relaxing. The products they use feel premium, and the service was impeccable. Highly recommend for unwinding."</blockquote>
+      </div>
+      <div class="review-card">
+        <div class="review-header">
+          <div class="review-avatar"></div>
+          <div>
+            <div class="review-name">Vignesh R.</div>
+            <div class="review-service">Haircut</div>
+          </div>
+        </div>
+        <div class="review-stars">★★★★★</div>
+        <blockquote>"Always a consistent, excellent experience. The stylists understand exactly what I want and deliver perfectly every time. My go-to spot."</blockquote>
+      </div>
+      <div class="review-card">
+        <div class="review-header">
+          <div class="review-avatar"></div>
+          <div>
+            <div class="review-name">Sanjay P.</div>
+            <div class="review-service">Facial & Shave</div>
+          </div>
+        </div>
+        <div class="review-stars">★★★★★</div>
+        <blockquote>"The classic shave here is an absolute ritual. Combined with the facial, it's the ultimate grooming package. Left feeling completely rejuvenated."</blockquote>
+      </div>
+      <div class="review-card">
+        <div class="review-header">
+          <div class="review-avatar"></div>
+          <div>
+            <div class="review-name">Karthik M.</div>
+            <div class="review-service">Hair Colouring</div>
+          </div>
+        </div>
+        <div class="review-stars">★★★★★</div>
+        <blockquote>"Got my hair coloured here for the first time. They guided me through the shades and nailed the exact look I was going for. Very professional."</blockquote>
+      </div>
+      <div class="review-card">
+        <div class="review-header">
+          <div class="review-avatar"></div>
+          <div>
+            <div class="review-name">Deepak R.</div>
+            <div class="review-service">Pedicure & Manicure</div>
+          </div>
+        </div>
+        <div class="review-stars">★★★★★</div>
+        <blockquote>"Men need pampering too, and this place understands that perfectly. The mani-pedi was incredibly detailed and restorative. A hidden gem."</blockquote>
+      </div>
+    </div>
+
+    <section class="feedback-section">
+      <h2>Leave Your Feedback</h2>
+      <p>Your experience shapes our excellence.</p>
+      <form onsubmit="event.preventDefault()">
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" placeholder="Enter your name">
+        </div>
+        <div class="form-group">
+          <label>Service Received</label>
+          <select>
+            <option disabled selected>Select a service...</option>
+            <option>Haircut</option>
+            <option>Hair Spa</option>
+            <option>Beard Trim</option>
+            <option>Shaving</option>
+            <option>Hair Colouring</option>
+            <option>Facial</option>
+            <option>Pedicure</option>
+            <option>Manicure</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Rating</label>
+          <div class="rating-stars">
+            <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Review</label>
+          <textarea placeholder="Share your experience..."></textarea>
+        </div>
+        <button class="btn-submit" type="submit">SUBMIT FEEDBACK</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- ===== FOOTER (shared) ===== -->
+  <footer class="footer">
+    <div class="footer-grid container">
+      <div>
+        <h4>BE YOU</h4>
+        <p>Mens Professional Salon providing premium grooming experiences.</p>
+        <p style="margin-top: 16px; font-size: 14px; opacity: 0.7;">© 2024 BE YOU Mens Professional Salon.<br>All rights reserved.</p>
+      </div>
+      <div>
+        <div class="footer-heading">CONTACT US</div>
+        <p>📞 Phone: +91 95008 03808</p>
+        <p>📍 Address: 123 Grooming St, Luxury District</p>
+        <p>🕐 Hours: Mon-Sat 9am - 9pm</p>
+      </div>
+      <div>
+        <div class="footer-heading">CONNECT</div>
+        <ul class="footer-links">
+          <li><a href="#">Instagram</a></li>
+          <li><a href="#">WhatsApp</a></li>
+          <li><a href="#">Google Maps</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function showPage(pageId, link) {
+      // Hide all pages
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      // Show selected page
+      document.getElementById(pageId).classList.add('active');
+      // Update nav active state
+      document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+      if (link) link.classList.add('active');
+      // Scroll to top
+      window.scrollTo(0, 0);
+    }
+
+    // --- SLOT BOOKING LOGIC ---
+    // Track count per slot. Max limit is 5 members per slot.
+    const MAX_MEMBERS_PER_SLOT = 5;
+    const slotBookings = {
+      "10:00 AM": 0,
+      "11:00 AM": 0,
+      "02:00 PM": 0,
+      "04:00 PM": 0
+    };
+
+    function bookAppointment(serviceName) {
+      const availableSlots = Object.keys(slotBookings).join("\n- ");
+      const selectedSlot = prompt(`Select a time slot for ${serviceName}:\n- ${availableSlots}`);
+
+      if (!selectedSlot) return; // User cancelled prompt
+
+      const formattedSlot = selectedSlot.trim();
+
+      if (!(formattedSlot in slotBookings)) {
+        alert("Invalid time slot chosen. Please pick a valid time slot from the list.");
+        return;
+      }
+
+      // Check if slot has already reached 5 members
+      if (slotBookings[formattedSlot] >= MAX_MEMBERS_PER_SLOT) {
+        alert(`Sorry! The ${formattedSlot} slot is fully booked with ${MAX_MEMBERS_PER_SLOT} members. The 6th booking cannot be completed for this slot. Please choose another time.`);
+      } else {
+        slotBookings[formattedSlot]++;
+        alert(`Success! You have booked ${serviceName} for ${formattedSlot}. (Bookings for this slot: ${slotBookings[formattedSlot]}/${MAX_MEMBERS_PER_SLOT})`);
+      }
+    }
+  </script>
+
+</body>
+</html>
