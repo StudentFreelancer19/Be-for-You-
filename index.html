@@ -52,7 +52,6 @@
       z-index: 100;
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border-color);
-      gap: 16px;
     }
 
     .navbar .logo {
@@ -63,7 +62,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
     }
 
     .navbar .logo svg { width: 24px; height: 24px; fill: var(--gold); }
@@ -82,7 +80,6 @@
       color: var(--text-muted);
       cursor: pointer;
       position: relative;
-      white-space: nowrap;
     }
 
     .nav-links a.active {
@@ -111,8 +108,6 @@
       letter-spacing: 1px;
       cursor: pointer;
       transition: all 0.3s;
-      white-space: nowrap;
-      flex-shrink: 0;
     }
 
     .btn-book:hover { background: transparent; color: var(--gold); }
@@ -274,6 +269,9 @@
       border: 1px solid var(--border-color);
       border-radius: 12px;
       padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .service-card-header {
@@ -307,6 +305,7 @@
 
     .btn-service {
       display: inline-block;
+      width: 100%;
       padding: 10px 20px;
       border: 1px solid var(--gold-muted);
       color: var(--gold-muted);
@@ -317,6 +316,7 @@
       cursor: pointer;
       transition: all 0.3s;
       font-family: 'Montserrat', sans-serif;
+      text-align: center;
     }
 
     .btn-service:hover { background: var(--gold-muted); color: var(--btn-dark); }
@@ -407,22 +407,22 @@
       font-style: normal;
     }
 
-    /* ===== FEEDBACK FORM ===== */
-    .feedback-section {
+    /* ===== FORMS ===== */
+    .feedback-section, .booking-section {
       padding: 60px 40px 80px;
       max-width: 720px;
       margin: 0 auto;
       text-align: center;
     }
 
-    .feedback-section h2 {
+    .feedback-section h2, .booking-section h2 {
       font-size: 32px;
       font-weight: 600;
       color: var(--gold);
       margin-bottom: 8px;
     }
 
-    .feedback-section > p {
+    .feedback-section > p, .booking-section > p {
       font-size: 16px;
       margin-bottom: 32px;
     }
@@ -545,58 +545,32 @@
     .footer-links { list-style: none; }
     .footer-links li { margin-bottom: 4px; }
 
-    /* ===== MOBILE SCREEN RESPONSIVE ADJUSTMENTS ===== */
+    /* ===== RESPONSIVE AUTOMATIC ADJUSTMENTS ===== */
     @media (max-width: 1024px) {
       .services-grid { grid-template-columns: repeat(2, 1fr); }
       .stats-section { flex-direction: column; }
-      .container { padding: 0 24px; }
     }
 
     @media (max-width: 768px) {
-      .container { padding: 0 16px; }
-
-      /* Make navigation visible on small phone screens */
-      .navbar {
-        padding: 12px 16px;
-        flex-wrap: wrap;
-        justify-content: space-between;
-      }
-
-      .nav-links {
-        display: flex;
-        order: 3;
-        width: 100%;
-        overflow-x: auto;
-        padding-top: 8px;
-        gap: 20px;
-        -webkit-overflow-scrolling: touch;
-      }
-
-      .nav-links::-webkit-scrollbar { display: none; }
-
-      .btn-book {
-        padding: 8px 16px;
-        font-size: 12px;
-      }
-
-      /* Scale down Hero elements for mobile */
-      .hero { padding: 60px 20px; min-height: auto; }
-      .hero-home { padding: 40px 20px 60px; }
+      .hero { padding: 60px 20px; }
       .hero h1 { font-size: 36px; }
       .hero .tagline { font-size: 24px; }
-      .hero p { font-size: 15px; }
-
-      /* Adjust grids for single column display on mobile */
       .services-grid { grid-template-columns: 1fr; }
-      .reviews-grid { grid-template-columns: 1fr; padding: 40px 20px; }
-      .footer-grid { grid-template-columns: 1fr; gap: 24px; }
+      .reviews-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
       .stats-grid { flex-direction: column; }
-      
-      .cta-section { margin: 20px 16px; padding: 32px 20px; }
+      .container { padding: 0 20px; }
+      .cta-section { margin: 20px 0; padding: 30px 20px; }
       .cta-section h2 { font-size: 28px; }
-
-      .service-card p { min-height: auto; }
-      .feedback-section { padding: 40px 20px; }
+      .stats-section { padding: 40px 20px; }
+      .services-section, .feedback-section, .booking-section { padding: 40px 20px; }
+      
+      /* Hides features/links of other pages on mobile except HOME link */
+      .nav-links li:not(:first-child) {
+        display: none !important;
+      }
+      .navbar { padding: 16px 20px; }
+      .hero-home { padding: 60px 20px; }
     }
   </style>
 </head>
@@ -608,12 +582,11 @@
       <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
     </div>
     <ul class="nav-links">
-      <li><a class="active" onclick="showPage('home', this)">HOME</a></li>
+      <li><a class="nav-home active" onclick="showPage('home', this)">HOME</a></li>
       <li><a onclick="showPage('services', this)">SERVICES</a></li>
       <li><a onclick="showPage('reviews', this)">REVIEWS</a></li>
-      <li><a onclick="showPage('contact', this)">CONTACT</a></li>
     </ul>
-    <button class="btn-book">BOOK NOW</button>
+    <button class="btn-book" onclick="showPage('booking')">BOOK NOW</button>
   </nav>
 
   <!-- ===== HOME PAGE ===== -->
@@ -624,8 +597,8 @@
       <div class="tagline">Your Style. Your Confidence.<br>Your Best You.</div>
       <p>From precision haircuts to complete grooming care, we help every man look sharp and feel confident.</p>
       <div class="hero-buttons">
-        <button class="btn-primary">BOOK AN<br>APPOINTMENT</button>
-        <button class="btn-outline">EXPLORE OUR<br>SERVICES</button>
+        <button class="btn-primary" onclick="showPage('booking')">BOOK AN<br>APPOINTMENT</button>
+        <button class="btn-outline" onclick="showPage('services')">EXPLORE OUR<br>SERVICES</button>
       </div>
     </section>
 
@@ -666,7 +639,7 @@
             <span class="price">$45+</span>
           </div>
           <p>Precision cut tailored to your face shape and personal style, finishing with a hot towel and premium styling.</p>
-          <button class="btn-service">BOOK THIS SERVICE</button>
+          <button class="btn-service" onclick="bookSpecificService('Haircut')">BOOK THIS SERVICE</button>
         </div>
         <div class="service-card">
           <div class="service-card-header">
@@ -674,7 +647,7 @@
             <span class="price">$65+</span>
           </div>
           <p>Deep conditioning treatment to restore moisture and vitality, combined with a relaxing scalp massage.</p>
-          <button class="btn-service">BOOK THIS SERVICE</button>
+          <button class="btn-service" onclick="bookSpecificService('Hair Spa')">BOOK THIS SERVICE</button>
         </div>
         <div class="service-card">
           <div class="service-card-header">
@@ -682,7 +655,7 @@
             <span class="price">$30+</span>
           </div>
           <p>Expert shaping and trimming of beard and moustache, ensuring sharp lines and healthy facial hair.</p>
-          <button class="btn-service">BOOK THIS SERVICE</button>
+          <button class="btn-service" onclick="bookSpecificService('Beard Trim')">BOOK THIS SERVICE</button>
         </div>
         <div class="service-card">
           <div class="service-card-header">
@@ -690,7 +663,7 @@
             <span class="price">$40+</span>
           </div>
           <p>Traditional straight razor shave with hot lather, multiple hot towels, and premium aftershave balms.</p>
-          <button class="btn-service">BOOK THIS SERVICE</button>
+          <button class="btn-service" onclick="bookSpecificService('Shaving')">BOOK THIS SERVICE</button>
         </div>
       </div>
       <div class="services-grid">
@@ -700,7 +673,7 @@
             <span class="price">$75+</span>
           </div>
           <p>Subtle grey blending or full color transformation using top-tier, masculine-formulated dyes.</p>
-          <button class="btn-service">BOOK THIS SERVICE</button>
+          <button class="btn-service" onclick="bookSpecificService('Hair Colouring')">BOOK THIS SERVICE</button>
         </div>
         <div class="service-card">
           <div class="service-card-header">
@@ -708,7 +681,7 @@
             <span class="price">$55+</span>
           </div>
           <p>Deep cleansing and exfoliating treatment designed specifically for men's skin to combat environmental stress.</p>
-          <button class="btn-service">BOOK THIS SERVICE</button>
+          <button class="btn-service" onclick="bookSpecificService('Facial')">BOOK THIS SERVICE</button>
         </div>
         <div class="service-card">
           <div class="service-card-header">
@@ -716,7 +689,7 @@
             <span class="price">$45+</span>
           </div>
           <p>Essential foot care including nail shaping, cuticle work, and a rejuvenating scrub and massage.</p>
-          <button class="btn-service">BOOK THIS SERVICE</button>
+          <button class="btn-service" onclick="bookSpecificService('Pedicure')">BOOK THIS SERVICE</button>
         </div>
         <div class="service-card">
           <div class="service-card-header">
@@ -724,7 +697,7 @@
             <span class="price">$35+</span>
           </div>
           <p>Clean, neat hand detailing for the modern professional, focusing on nail health and presentation.</p>
-          <button class="btn-service">BOOK THIS SERVICE</button>
+          <button class="btn-service" onclick="bookSpecificService('Manicure')">BOOK THIS SERVICE</button>
         </div>
       </div>
     </section>
@@ -732,7 +705,7 @@
     <section class="cta-section">
       <h2>Experience the Gold Standard of Grooming</h2>
       <p>Beyond just a haircut, we offer a sanctuary of style and precision. Join the ranks of refined gentlemen who trust Be You for their signature look.</p>
-      <button class="btn-primary">RESERVE YOUR CHAIR</button>
+      <button class="btn-primary" onclick="showPage('booking')">RESERVE YOUR CHAIR</button>
     </section>
   </div>
 
@@ -742,7 +715,7 @@
       <h1>Real Clients. Real Confidence.</h1>
       <p>See why our clients choose Be You for Mens Professional Salon for their regular grooming.</p>
       <div style="margin-top: 24px;">
-        <button class="btn-primary">BOOK YOUR EXPERIENCE</button>
+        <button class="btn-primary" onclick="showPage('booking')">BOOK YOUR EXPERIENCE</button>
       </div>
     </section>
 
@@ -780,45 +753,12 @@
         <div class="review-stars">★★★★★</div>
         <blockquote>"Always a consistent, excellent experience. The stylists understand exactly what I want and deliver perfectly every time. My go-to spot."</blockquote>
       </div>
-      <div class="review-card">
-        <div class="review-header">
-          <div class="review-avatar"></div>
-          <div>
-            <div class="review-name">Sanjay P.</div>
-            <div class="review-service">Facial & Shave</div>
-          </div>
-        </div>
-        <div class="review-stars">★★★★★</div>
-        <blockquote>"The classic shave here is an absolute ritual. Combined with the facial, it's the ultimate grooming package. Left feeling completely rejuvenated."</blockquote>
-      </div>
-      <div class="review-card">
-        <div class="review-header">
-          <div class="review-avatar"></div>
-          <div>
-            <div class="review-name">Karthik M.</div>
-            <div class="review-service">Hair Colouring</div>
-          </div>
-        </div>
-        <div class="review-stars">★★★★★</div>
-        <blockquote>"Got my hair coloured here for the first time. They guided me through the shades and nailed the exact look I was going for. Very professional."</blockquote>
-      </div>
-      <div class="review-card">
-        <div class="review-header">
-          <div class="review-avatar"></div>
-          <div>
-            <div class="review-name">Deepak R.</div>
-            <div class="review-service">Pedicure & Manicure</div>
-          </div>
-        </div>
-        <div class="review-stars">★★★★★</div>
-        <blockquote>"Men need pampering too, and this place understands that perfectly. The mani-pedi was incredibly detailed and restorative. A hidden gem."</blockquote>
-      </div>
     </div>
 
     <section class="feedback-section">
       <h2>Leave Your Feedback</h2>
       <p>Your experience shapes our excellence.</p>
-      <form id="feedbackForm">
+      <form onsubmit="event.preventDefault()">
         <div class="form-group">
           <label>Name</label>
           <input type="text" placeholder="Enter your name">
@@ -852,8 +792,62 @@
     </section>
   </div>
 
+  <!-- ===== BOOKING APPOINTMENT PAGE ===== -->
+  <div id="booking" class="page">
+    <section class="hero">
+      <h1>Book an Appointment</h1>
+      <p>Reserve your grooming session in advance.</p>
+    </section>
+
+    <section class="booking-section">
+      <h2>Appointment Details</h2>
+      <p>Please fill in the form to confirm your reservation.</p>
+      <form id="appointmentForm" onsubmit="handleBookingSubmit(event)">
+        <div class="form-group">
+          <label for="clientName">Name</label>
+          <input type="text" id="clientName" placeholder="Enter your full name" required>
+        </div>
+        <div class="form-group">
+          <label for="clientPhone">Phone Number</label>
+          <input type="tel" id="clientPhone" placeholder="Enter your phone number" required>
+        </div>
+        <div class="form-group">
+          <label for="bookingService">Booking Service</label>
+          <select id="bookingService" required>
+            <option value="" disabled selected>Select a service...</option>
+            <option value="Haircut">Haircut</option>
+            <option value="Hair Spa">Hair Spa</option>
+            <option value="Beard Trim">Beard Trim</option>
+            <option value="Shaving">Shaving</option>
+            <option value="Hair Colouring">Hair Colouring</option>
+            <option value="Facial">Facial</option>
+            <option value="Pedicure">Pedicure</option>
+            <option value="Manicure">Manicure</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="bookingDate">Date</label>
+          <input type="date" id="bookingDate" required>
+        </div>
+        <div class="form-group">
+          <label for="bookingSlot">Booking Slot</label>
+          <select id="bookingSlot" required>
+            <option value="" disabled selected>Select a slot...</option>
+            <option value="09:00 AM - 10:00 AM">09:00 AM - 10:00 AM</option>
+            <option value="10:00 AM - 11:00 AM">10:00 AM - 11:00 AM</option>
+            <option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option>
+            <option value="02:00 PM - 03:00 PM">02:00 PM - 03:00 PM</option>
+            <option value="04:00 PM - 05:00 PM">04:00 PM - 05:00 PM</option>
+            <option value="06:00 PM - 07:00 PM">06:00 PM - 07:00 PM</option>
+          </select>
+        </div>
+        <button class="btn-submit" type="submit">CONFIRM BOOKING</button>
+      </form>
+    </section>
+  </div>
+
   <!-- ===== FOOTER (shared) ===== -->
-  <footer class="footer" id="contact">
+  <footer class="footer">
     <div class="footer-grid container">
       <div>
         <h4>BE YOU</h4>
@@ -870,7 +864,7 @@
         <div class="footer-heading">CONNECT</div>
         <ul class="footer-links">
           <li><a href="#">Instagram</a></li>
-          <li><a href="#">WhatsApp</a></li>
+          <li><a href="https://wa.me/919500803808">WhatsApp</a></li>
           <li><a href="#">Google Maps</a></li>
         </ul>
       </div>
@@ -878,26 +872,60 @@
   </footer>
 
   <script>
+    // Booking tracker to enforce maximum 5 bookings per slot/service/date combination
+    const bookingCounts = {};
+
     function showPage(pageId, link) {
-      if (pageId === 'contact') {
-        document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
-        return;
-      }
-      // Hide all pages
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      // Show selected page
-      document.getElementById(pageId).classList.add('active');
-      // Update nav active state
+      const activePage = document.getElementById(pageId);
+      if (activePage) activePage.classList.add('active');
+
       document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
-      if (link) link.classList.add('active');
-      // Scroll to top
+      if (link) {
+        link.classList.add('active');
+      } else if (pageId === 'home') {
+        document.querySelector('.nav-home').classList.add('active');
+      }
+
       window.scrollTo(0, 0);
     }
 
-    document.getElementById('feedbackForm')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      alert('Thank you for your feedback!');
-    });
+    function bookSpecificService(serviceName) {
+      showPage('booking');
+      const serviceSelect = document.getElementById('bookingService');
+      if (serviceSelect) {
+        serviceSelect.value = serviceName;
+      }
+    }
+
+    function handleBookingSubmit(event) {
+      event.preventDefault();
+
+      const name = document.getElementById('clientName').value.trim();
+      const phone = document.getElementById('clientPhone').value.trim();
+      const service = document.getElementById('bookingService').value;
+      const date = document.getElementById('bookingDate').value;
+      const slot = document.getElementById('bookingSlot').value;
+
+      const bookingKey = `${service}_${date}_${slot}`;
+      const currentBookings = bookingCounts[bookingKey] || 0;
+
+      // 5+ bookings limit check
+      if (currentBookings >= 5) {
+        alert("Already booked. Please change the time or date.");
+        return;
+      }
+
+      // Record booking
+      bookingCounts[bookingKey] = currentBookings + 1;
+
+      // Construct uppercase 'NEW CLIENT' message for WhatsApp
+      const message = `NEW CLIENT\n\nName: ${name}\nPhone: ${phone}\nService: ${service}\nDate: ${date}\nSlot: ${slot}`;
+      
+      // WhatsApp redirect to 9500803808
+      const whatsappURL = `https://wa.me/919500803808?text=${encodeURIComponent(message)}`;
+      window.open(whatsappURL, '_blank');
+    }
   </script>
 
 </body>
